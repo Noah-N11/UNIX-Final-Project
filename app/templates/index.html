@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>RAG Project (Web App)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #ede8d0;
+            color: #36281e;
+            margin: 0;
+            padding: 40px 16px; 
+        }
+
+        .wrapper {
+            max-width: 720px;
+            margin: 0 auto;
+            background-color: #fdfbf7;
+            border: 2px solid #d6c7b2;
+            border-radius: 6px;
+            padding: 32px 36px;
+        }
+
+        h2 {
+            margin: 0 0 6px 0;
+            font-size: 22px;
+            color: #2e2016;
+        }
+
+        .meta {
+            margin: 0 0 20px 0;
+            font-size: 13px;
+            color: #7a6858;
+        }
+
+        .meta b {
+            font-family: monospace;
+            color: #4a3728;
+            background: #efe6d8;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        hr {
+          border: none;
+          border-top: 2px solid #e6dbc9;
+          margin-bottom: 20px;
+        }
+
+        .prompt-label{
+          margin: 0 0 8px 0;
+          font-size: 15px;
+          color: #4f3d2f;
+        }
+
+        textarea{
+          width: 100%;
+          height: 115px;
+          padding: 12px 14px;
+          box-sizing: border-box;
+          font-family: inherit;
+          font-size: 15px;
+          color: #2e2016;
+          background: #faf6f0;
+          border: 2px solid #cfc0ab;
+          border-radius: 4px;
+          resize: vertical;
+        }
+
+        textarea:focus{
+            outline: none;
+            border-color: #6b4f3b;
+            background: #fff;
+
+        }
+
+        .btn-row{
+            margin-top: 12px;
+        }
+
+        button { 
+            font-family: inherit;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 6px;
+        }
+
+        #btn {
+            background-color: #5c4033;
+            color: #fdfbf7;
+            border: 1px solid #5c4033;
+
+        }
+
+        #btn:hover{
+            background-color: #432d23;
+
+        }
+
+        #btn:disabled{
+            background-color: #a8988a;
+            border-color: #a8988a;
+            cursor: default;
+        }
+
+        .secondary-btn{
+            background-color: #f3ebe0;
+            color: #4a3728;
+            border: 1px solid #cbb9a3;
+        }
+
+        .secondary-btn:hover {
+            background-color: #e8dccb;
+        }
+        .hint{
+            font-size: 12px;
+            color: #8c7a69;
+            margin-left: 8px;
+        }
+
+        #box {
+            margin-top: 20px;
+            padding: 18px 20px;
+            background: #f7f1e7;
+            border: 1px solid #dfd1be;
+            border-left: 5px solid #5c4033;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            line-height: 1.55;
+            font-size: 15px;
+            display: none;
+        }
+
+        #srcs {
+            margin-top: 10px;
+            color: #635c4d;
+            font-size: 13px;
+        }
+
+        .error{
+            background: #fdf2f0 !important;
+            border-color: #e8c4be !important;
+            border-left-color: #a63a2a !important;
+            color: #8c2d1f;
+            font-weight: bold;
+        }
+
+        #docs {
+            margin-top: 22px;
+            padding-top: 14px;
+            border-top: 1px solid #e6dbc9;
+            font-size: 14px;
+            color: #423226;
+            display: none;
+        }
+
+        #docs ul{
+            margin-top: 8px;
+            padding-left: 20px;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <h2>AI File Assistant</h2>
+        <p class="meta">Container ID: <b id="cid">{{host_id}}</b></p>
+        <hr>
+
+        <p class="prompt-label">Ask a question:</p>
+        <textarea id="q" placeholder="Enter question here.."></textarea>
+        
+        <div class="btn-row">
+            <button id="btn" onclick="sendQ()">Ask</button>
+            <button id="docs-btn" class="secondary-btn" onclick="showDocs()">Show Indexed Files</button>
+            <button class="secondary-btn" onclick="clearAll()">Clear</button>
+            <span class="hint">Ctrl + Enter to ask</span>
+        </div>
+
+        <div id="box"></div>
+        <div id="srcs"></div>
+        <div id="docs"></div>
+    </div>
+
+    <script>
+        document.getElementById("q").addEventListener("keydown", function(e){
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){
+            e.preventDefault();
+            sendQ();
+          }
+        })
+      async function sendQ() {
+        let question = document.getElementById("q").value.trim();
+        let box = document.getElementById("box");
+        let srcs = document.getElementById("srcs");
+        let btn = document.getElementById("btn");
+        if (!question || btn.disabled) return;
+
+        btn.disabled = true;
+        btn.innerText = "Loading...";
+        box.style.display = "block";
+        box.className = "";
+        box.innerText = "Loading answer...";
+        srcs.innerText = "";
+
+        try {
+            let res = await fetch("/api/ask", {
+                method: "POST",
+                headers:{ "Content-Type": "application/json"},
+                body: JSON.stringify({ question: question })
+            });
+            let data = await res.json();
+            
+            if (res.status === 429) {
+                box.className = "error";
+                box.innerText = "Rate limit exceeded (429). Wait a few seconds and try again.";
+            } else if (!res.ok){
+                box.className = "error";
+                box.innerText = data.error || "Something went wrong.";
+            } else{
+                box.innerText = data.answer;
+                srcs.innerText = "Sources: " + (data.sources.length > 0 ? data.sources.join(", "): "none");
+                document.getElementById("cid").innerText = data.host;
+            }
+        } catch(e) {
+            box.className = "error";
+            box.innerText = " Couldn't reach the server.";
+        }
+
+        btn.disabled = false;
+        btn.innerText = "Ask";
+    }
+
+    function clearAll(){
+        document.getElementById("q").value = "";
+        document.getElementById("box").style.display = "none";
+        document.getElementById("box").innerText = "";
+        document.getElementById("srcs").innerText = "";
+    }
+
+    async function showDocs(){
+        let div = document.getElementById("docs");
+        let docsBtn = document.getElementById("docs-btn");
+
+        if (div.style.display === "block"){
+            div.style.display = "none";
+            docsBtn.innerText = "Show Indexed Files";
+            return;
+        }
+
+        div.style.display = "block";
+        docsBtn.innerText = "Hide Indexed Files";
+        div.innerText = "Loading...";
+
+        try{
+            let res = await fetch("/api/docs");
+            let data = await res.json();
+
+            if (res.ok && data.sources){
+              if (data.sources.length === 0){
+                div.innerHTML = "<b> Documents in DB (0):</b><p>No documents indexed yet.</p>";
+                return;
+              }
+
+            let html = "<b>Documents in DB:</b><ul>";
+            for (let s of data.sources){
+                html += "<li>" + s + "</li>";
+            }
+            html += "</ul>";
+            div.innerHTML = html;
+        } else {
+            div.innerText = "Error loading docs...";
+            }
+        } catch (e){
+            div.innerText = "Could not reach server.";
+        }
+    }
+
+    </script>
+</body>
+</html>
