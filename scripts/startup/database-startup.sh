@@ -9,15 +9,36 @@ echo "===== Database startup begins: $(date) ====="
 
 bash /opt/project-startup/common-startup.sh
 
-DISK_DEVICE="/dev/disk/by-id/google-db-data" \
-VG_NAME="db_vg" \
-LV_NAME="db_lv" \
+DISK_DEVICE="/dev/disk/by-id/google-db-storage" \
+VG_NAME="rag_vg" \
+LV_NAME="db_data" \
 MOUNT_POINT="/data/db" \
-LV_SIZE="100%FREE" \
+LV_SIZE="12G" \
 bash /opt/project-startup/storage-setup.sh
 
 echo "Database storage configured."
 
-# Database container deployment will be added later.
-
 echo "===== Database startup completed: $(date) ====="
+
+(
+    set +x
+
+    if ! mountpoint -q /data/db; then
+        echo "Mount /data/db before starting PostgreSQL." >&2
+        exit 1
+    fi
+
+    script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+
+    if ! POSTGRES_PASSWORD="$(gcloud secrets versions access latest \
+            --secret=rag-db-password \
+            --project="${GCP_PROJECT_ID:?Set GCP_PROJECT_ID before running this script.}")"; then
+        echo "Could not fetch the database password from Secret Manager." >&2
+        exit 1
+    fi
+
+    export POSTGRES_PASSWORD
+    docker compose -f "$script_dir/database.yml" up -d
+) || exit 1
+
+echo "===== Database container launch succeeded: $(date) ====="
