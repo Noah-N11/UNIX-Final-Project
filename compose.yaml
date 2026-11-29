@@ -1,12 +1,10 @@
 version: "3.8"
 
-#Should be run with: docker stack deploy -c docker-compose.yml mystack
+#Should be run with: docker compose --compatability up -d --scale ollama=2
 services:
   ollama:
     image: ollama/ollama:latest
     deploy:
-      mode: replicated
-      replicas: 2
       resources:
         limits:
           cpus: #set limits
