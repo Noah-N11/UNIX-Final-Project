@@ -1,0 +1,29 @@
+#An example environment created by ChatGPT for use with the smoke test
+
+# Public application endpoint
+FRONTEND_URL=https://ai.example.com
+
+# Private AI tier health endpoint
+AI_HEALTH_URL=http://10.0.2.10:8000/health
+
+# Private RAG API endpoint
+RAG_QUERY_URL=http://10.0.2.20:8080/api/query
+
+# Known question and expected answer
+RAG_QUESTION=What is the company's standard backup retention period?
+EXPECTED_ANSWER=30 days
+
+# Expected source document
+EXPECTED_SOURCE=backup-policy.pdf
+
+# RAG API authentication, if required
+RAG_API_KEY=
+
+# Public DNS name or public IP of the GCP environment
+PUBLIC_TARGET_HOST=203.0.113.10
+
+# Ports that must not be publicly accessible
+BLOCKED_PORTS=8000,5432,6333
+
+# Connection timeout
+REQUEST_TIMEOUT=10
