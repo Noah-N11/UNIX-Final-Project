@@ -49,7 +49,7 @@ deadline = time.monotonic() + 90
 
 while True:
     try:
-        with psycopg.connect(os.environ["DATABASE_URL]) as connection:
+        with psycopg.connect(os.environ["DATABASE_URL"]) as connection:
             has_chunks = connection.execute("SELECT EXISTS (SELECT 1 FROM document_chunks)").fetchone()[0]
         break
     
