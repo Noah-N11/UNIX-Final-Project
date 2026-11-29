@@ -1,0 +1,35 @@
+version: "3.8"
+
+#Should be run with: docker stack deploy -c docker-compose.yml mystack
+services:
+  ollama:
+    image: ollama/ollama:latest
+    deploy:
+      mode: replicated
+      replicas: 2
+      resources:
+        limits:
+          cpus: #set limits
+          memory: #set limits
+    container_name: ollama
+    ports:
+      - "11434-11435:11434"
+    volumes:
+    #fix volume here
+      - ollama_data
+    restart: unless-stopped
+    environment:
+      OLLAMA_MODEL: "llama3.2:1b"
+
+  chatbot:
+    build: ./chatbot
+    container_name: chatbot
+    depends_on:
+      - ollama
+    environment:
+    #Should probably double-check url
+      OLLAMA_API_URL: "http://127.0.0.1:11434"
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
