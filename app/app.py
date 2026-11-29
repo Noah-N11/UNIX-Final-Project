@@ -110,7 +110,7 @@ def ask():
         vec = embed_text(q)
     except Exception:
         return jsonify({
-            "error": "AI service is currently down. Please try again later.",
+            "error": "AI service is currently down. Please try again later!",
             "host": HOST_ID
         }), 503
 
