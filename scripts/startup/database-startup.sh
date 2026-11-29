@@ -18,8 +18,6 @@ bash /opt/project-startup/storage-setup.sh
 
 echo "Database storage configured."
 
-echo "===== Database startup completed: $(date) ====="
-
 (
     set +x
 
@@ -38,7 +36,35 @@ echo "===== Database startup completed: $(date) ====="
     fi
 
     export POSTGRES_PASSWORD
-    docker compose -f "$script_dir/database.yml" up -d
+    docker compose -f "$script_dir/database.yml" up -d || exit 1
+    repo_dir="${RAG_REPO_DIR:?Set RAG_REPO_DIR to the deployed repo path}"
+    export PGPASSWORD="$POSTGRES_PASSWORD"
+    export DATABASE_URL='host=127.0.0.1 port=5432 dbname=ragdb user=raguser connect_timeout=5'
+
+    "$repo_dir/.venv/bin/python" - "$repo_dir/scripts/ingest.py" <<'PY'
+
+
+import os, subprocess, sys, time, psycopg
+deadline = time.monotonic() + 90
+
+while True:
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL]) as connection:
+            has_chunks = connection.execute("SELECT EXISTS (SELECT 1 FROM document_chunks)").fetchone()[0]
+        break
+    
+    except (psycopg.OperationalError, psycopg.errors.UndefinedTable):
+        if time.monotonic() >= deadline:
+            raise
+        time.sleep(2)
+
+if has_chunks:
+    print("Doccument chunks already exist in the database, skipping initial ingestion.", flush=True)
+
+else:
+    print("Database is empty, running initial ingestion to retrieve contents.", flush=True)
+    subprocess.run([sys.executable, sys.argv[1]], check=True)
+PY
 ) || exit 1
 
-echo "===== Database container launch succeeded: $(date) ====="
+echo "===== Database startup and ingestion check succeeded: $(date) ====="
