@@ -10,8 +10,8 @@ echo "===== Database startup begins: $(date) ====="
 bash /opt/project-startup/common-startup.sh
 
 DISK_DEVICE="/dev/disk/by-id/google-db-storage" \
-VG_NAME="rag_vg" \
-LV_NAME="db_data" \
+VG_NAME="rag-vg" \
+LV_NAME="db-data" \
 MOUNT_POINT="/data/db" \
 LV_SIZE="12G" \
 bash /opt/project-startup/storage-setup.sh
