@@ -27,3 +27,15 @@ output "vm_service_account_email" {
   description = "Service account used by project VMs"
   value       = google_service_account.vm_service_account.email
 }
+
+output "ai_model_disk_1" {
+  value = google_compute_disk.ai_model_disk_1.name
+}
+
+output "ai_model_disk_2" {
+  value = google_compute_disk.ai_model_disk_2.name
+}
+
+output "database_disk" {
+  value = google_compute_disk.database_disk.name
+}
