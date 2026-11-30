@@ -23,7 +23,7 @@ echo "=== 3. Testing rate limiting on /api/ask (10 rapid requests) ==="
 count_429=0
 for i in $(seq 1 10); do
     code=$(curl -s -o /dev/null -w "%{http_code}" \
-        -X POST "$BASE_URL/api/ask"\
+        -X POST "$BASE_URL/api/ask" \
         -H "Content-Type: application/json" \
         -d '{"question": "test"}')
     echo "Request $i -> HTTP $code"
