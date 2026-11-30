@@ -27,3 +27,8 @@ output "vm_service_account_email" {
   description = "Service account used by project VMs"
   value       = google_service_account.vm_service_account.email
 }
+
+output "database_internal_ip" {
+  description = "Private IP address of the database VM"
+  value       = google_compute_instance.database.network_interface[0].network_ip
+}

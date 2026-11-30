@@ -26,3 +26,9 @@ variable "subnet_cidr" {
   type        = string
   default     = "10.10.0.0/20"
 }
+
+variable "db_zone" {
+  description = "Compute Engine zone for the database VM alongside its persistent disk"
+  type        = string
+  default     = "us-central1-c"
+}
