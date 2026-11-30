@@ -1,24 +1,29 @@
-version: "3.8"
-
 #Should be run with: docker compose --compatability up -d --scale ollama=2
 services:
   ollama:
-    image: ollama/ollama
-    deploy:
-    #deploy is the reason --compatability is needed, as it is usually used for swarm, but the flag allows it to be used
-      resources:
-        limits:
-          cpus: "1"
-          memory: "2g"
-    container_name: ollama
+    image: ollama/ollama:0.40.19
+    restart: unless-stopped
     ports:
       - "127.0.0.1:11434-11435:11434"
       #makes it so that the ports are only accessible internally, range allows replicas
     volumes:
-      - ollama:/root/.ollama
-    restart: unless-stopped
+      - /models:/root/.ollama
     environment:
-      OLLAMA_MODEL: "llama3.2:1b"
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_NUM_PARALLEL=2
+      - OLLAMA_MAX_LOADED_MODELS=1
+    deploy:
+    #deploy is the reason --compatability is needed, as it is usually used for swarm, but the flag allows it to be used
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 4G
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list | grep -q 'llama3.2:1b' && ollama run llama3.2:1b 'hi' >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 20s
+      retries: 5
+      start_period: 90s
       #The above service is the inference server
 
   chatbot:
@@ -32,4 +37,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  ollama:
+  models:
