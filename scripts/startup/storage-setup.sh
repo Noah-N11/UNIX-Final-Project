@@ -35,8 +35,12 @@ if ! pvs "$DEVICE" >/dev/null 2>&1; then
 fi
 
 # Create VG if missing
-if ! vgs "$VG_NAME" >/dev/null 2>&1; then
-    vgcreate "$VG_NAME" "$DEVICE"
+if ! lvs "$VG_NAME/$LV_NAME" >/dev/null 2>&1; then
+    if [[ "$LV_SIZE" == *%* ]]; then
+        lvcreate -l "$LV_SIZE" -n "$LV_NAME" "$VG_NAME"
+    else
+        lvcreate -L "$LV_SIZE" -n "$LV_NAME" "$VG_NAME"
+    fi
 fi
 
 # Create LV if missing

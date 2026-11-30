@@ -1,0 +1,19 @@
+# Config for our database, which uses PostgreSQL 17 and pgvector 0.8.7 to store our data.
+services:
+  database:
+    image: pgvector/pgvector:0.8.7-pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: raguser
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Password required}
+      POSTGRES_DB: ragdb
+
+      # This part of the config is especially important, as it uses a subdirectory to allow PostgreSQL to initialize on the LVM mount.
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - /data/db:/var/lib/postgresql/data
+      - ./database-init.sql:/docker-entrypoint-initdb.d/01-vector.sql:ro
+    cpus: 1.0
+    mem_limit: 1g
