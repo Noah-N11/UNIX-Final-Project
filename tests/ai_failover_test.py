@@ -1,8 +1,10 @@
 #Queried ChatGPT for the following script
 #Needs some reviewing
 
-#First thoughts: A bit skeptical on all these libraries, could check to see where are used and change to "from x import y"
-
+"""
+First thoughts: A bit skeptical on all these libraries, could check to see where are used and change to 
+"from x import y", also the names given to the replicas may not match, need to test the compose to find out.
+"""
 import concurrent.futures
 import requests
 import subprocess
@@ -10,6 +12,7 @@ import threading
 import time
 import json
 import os
+
 
 OLLAMA_REPLICAS = {
     "ollama-1": "http://localhost:11434",

@@ -13,12 +13,13 @@ services:
     container_name: ollama
     ports:
       - "127.0.0.1:11434-11435:11434"
-      #makes it so that the ports are only accessible internally 
+      #makes it so that the ports are only accessible internally, range allows replicas
     volumes:
       - ollama:/root/.ollama
     restart: unless-stopped
     environment:
       OLLAMA_MODEL: "llama3.2:1b"
+      #The above service is the inference server
 
   chatbot:
     build: ./chatbot

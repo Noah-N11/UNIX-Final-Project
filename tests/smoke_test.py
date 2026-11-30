@@ -1,4 +1,5 @@
 #Queried ChatGPT for the following script
+#Needs a bunch of environmental variables for the test, which can be found in the example txt file
 
 
 import os
