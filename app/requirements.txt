@@ -1,0 +1,7 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+flask===3.1.0
+gunicorn==23.0.0
+psycopg2-binary
+requests==2.32.3
+torch
+sentence-transformers==6.3.0

@@ -32,3 +32,15 @@ output "database_internal_ip" {
   description = "Private IP address of the database VM"
   value       = google_compute_instance.database.network_interface[0].network_ip
 }
+
+output "ai_model_disk_1" {
+  value = google_compute_disk.ai_model_disk_1.name
+}
+
+output "ai_model_disk_2" {
+  value = google_compute_disk.ai_model_disk_2.name
+}
+
+output "database_disk" {
+  value = google_compute_disk.database_disk.name
+}

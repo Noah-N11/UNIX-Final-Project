@@ -27,8 +27,20 @@ variable "subnet_cidr" {
   default     = "10.10.0.0/20"
 }
 
-variable "db_zone" {
-  description = "Compute Engine zone for the database VM alongside its persistent disk"
+variable "zone_ai_1" {
+  description = "Zone for AI replica 1"
+  type        = string
+  default     = "us-central1-a"
+}
+
+variable "zone_ai_2" {
+  description = "Zone for AI replica 2"
+  type        = string
+  default     = "us-central1-b"
+}
+
+variable "zone_db" {
+  description = "Zone for database VM"
   type        = string
   default     = "us-central1-c"
 }

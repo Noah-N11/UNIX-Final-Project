@@ -11,13 +11,6 @@ locals {
   db_documents = sort(tolist(fileset("${local.db_repo_root}/docs", "*.md")))
 }
 
-resource "google_compute_disk" "database_data" {
-  name = "rag-db-tf-data"
-  zone = var.db_zone
-  type = "pd-balanced"
-  size = 20
-}
-
 resource "google_service_account" "database_vm" {
   account_id   = "rag-database-vm"
   display_name = "RAG Database VM"
@@ -32,7 +25,7 @@ resource "google_secret_manager_secret_iam_member" "database_password" {
 
 resource "google_compute_instance" "database" {
   name         = "rag-db-tf-01"
-  zone         = var.db_zone
+  zone         = var.zone_db
   machine_type = "e2-medium"
   tags         = ["allow-iap-ssh"]
 
@@ -44,7 +37,7 @@ resource "google_compute_instance" "database" {
   }
 
   attached_disk {
-    source      = google_compute_disk.database_data.id
+    source      = google_compute_disk.database_disk.id
     device_name = "db-storage"
   }
 
