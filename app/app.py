@@ -3,6 +3,7 @@ import socket
 import requests
 import psycopg2
 from flask import Flask, render_template, request, jsonify
+from sentence_transformers import SentenceTransformer
 
 app = Flask(__name__)
 
@@ -14,9 +15,12 @@ DB_USER = os.getenv("DB_USER","raguser")
 DB_PASS = os.getenv("DB_PASSWORD","")
 
 # nginx listens on 11435 internally and load balances between ollama 1 and 2
-AI_URL = os.getenv("AI_LB_URL", "http://nginx:11435")
+AI_URL = os.getenv("AI_LB_URL", "http://nginx:11434")
 MODEL = os.getenv("LLM_MODEL", "llama3.2:1b")
-EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+
+# load embedding model once to match ingest.py
+embedder = SentenceTransformer(EMBED_MODEL, device="cpu")
 
 # grab this container's hostname so we can tell which replica answered a request
 HOST_ID = socket.gethostname()
@@ -35,7 +39,6 @@ def connect_db():
 # runs after every request to attach the container id in the response headers
 @app.after_request
 def set_header(res):
-
     res.headers["X-Container-ID"] = HOST_ID
     return res
 
@@ -64,7 +67,7 @@ def get_doc():
     try:
         conn = connect_db()
         cur = conn.cursor()
-        cur.execute("SELECT DISTINCT source FROM documents ORDER BY source LIMIT 50;")
+        cur.execute("SELECT DISTINCT doc_source FROM document_chunks ORDER BY doc_source LIMIT 50;")
         docs = [row[0] for row in cur.fetchall()]
         cur.close()
         conn.close()
@@ -75,20 +78,14 @@ def get_doc():
 
 # sends user question to local ollama embedding model and returns the vector
 def embed_text(txt):
-    r = requests.post(
-        f"{AI_URL}/api/embeddings",
-        json={"model": EMBED_MODEL, "prompt": txt},
-        timeout=30,
-    )
-    r.raise_for_status()
-    return r.json()["embedding"]
+    return embedder.encode(txt).tolist()
 
 # searches pgvector 
 def find_similar(vec, k=3):
     conn = connect_db()
     cur = conn.cursor()
     cur.execute(
-        "SELECT source, content FROM documents ORDER BY embedding <=> %s::vector LIMIT %s;",
+        "SELECT doc_source, context FROM document_chunks ORDER BY embedding <=> %s::vector LIMIT %s;",
         (str(vec), k),
     )
     rows = cur.fetchall()
@@ -108,15 +105,14 @@ def ask():
     # first step: turn question into vector using local ollama 
     try:
         vec = embed_text(q)
-    except Exception:
+    except Exception as e:
         return jsonify({
-            "error": "AI service is currently down. Please try again later!",
+            "error": "Embedding failed: " + str(e),
             "host": HOST_ID
-        }), 503
+        }), 500
 
-    # second step: pulls the 3 most relevant document chuncks from postgres
     try:
-        rows = find_similar(vec, 3)
+        rows = find_similar(vec ,3)
     except Exception as e:
         return jsonify({"error": "DB query failed: " + str(e)}), 500
 
