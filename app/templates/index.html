@@ -212,19 +212,28 @@
                 headers:{ "Content-Type": "application/json"},
                 body: JSON.stringify({ question: question })
             });
-            let data = await res.json();
             
             if (res.status === 429) {
                 box.className = "error";
                 box.innerText = "Rate limit exceeded (429). Wait a few seconds and try again.";
-            } else if (!res.ok){
+            } else {
+                let data = {};
+                try{
+                    data = await res.json();
+                
+            } catch(_){}
+
+            if (!res.ok){
                 box.className = "error";
-                box.innerText = data.error || "Something went wrong.";
+                box.innerText = data.error || `Request failed (${res.status}).`;
             } else{
                 box.innerText = data.answer;
                 srcs.innerText = "Sources: " + (data.sources.length > 0 ? data.sources.join(", "): "none");
                 document.getElementById("cid").innerText = data.host;
-            }
+                }
+            } 
+         
+            
         } catch(e) {
             box.className = "error";
             box.innerText = " Couldn't reach the server.";
