@@ -3,7 +3,7 @@ version: "3.8"
 #Should be run with: docker compose --compatability up -d --scale ollama=2
 services:
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama
     deploy:
     #deploy is the reason --compatability is needed, as it is usually used for swarm, but the flag allows it to be used
       resources:
@@ -31,4 +31,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  ollama_data:
+  ollama:
