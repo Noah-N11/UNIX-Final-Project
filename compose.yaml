@@ -1,4 +1,5 @@
-#Should be run with: docker compose --compatability up -d --scale ollama=2
+#This file should be combined with the docker compose-app file, making sure to remove one of the services: lines
+#Should be run withthis flag at the end: --scale ollama=2
 services:
   ollama:
     image: ollama/ollama:0.40.19
@@ -13,7 +14,6 @@ services:
       - OLLAMA_NUM_PARALLEL=2
       - OLLAMA_MAX_LOADED_MODELS=1
     deploy:
-    #deploy is the reason --compatability is needed, as it is usually used for swarm, but the flag allows it to be used
       resources:
         limits:
           cpus: "1.5"
@@ -25,16 +25,16 @@ services:
       retries: 5
       start_period: 90s
       #The above service is the inference server
-
-  chatbot:
-    build: ./chatbot
-    container_name: chatbot
-    depends_on:
-      - ollama
-    environment:
-    #Should probably double-check url
-      OLLAMA_API_URL: "http://ollama:11434"
-    restart: unless-stopped
-
 volumes:
   models:
+  
+#Below is unnecessary, it repeats stuff which compose app file has
+  #chatbot:
+    #build: ./chatbot
+    #container_name: chatbot
+    #depends_on:
+      #- ollama
+    #environment:
+      #OLLAMA_API_URL: "http://ollama:11434"
+    #restart: unless-stopped
+

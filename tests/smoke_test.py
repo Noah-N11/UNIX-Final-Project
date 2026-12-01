@@ -66,6 +66,7 @@ def test_frontend_load_balancer():
 # --------------------------------------------------
 # TEST 2: AI inference tier health
 # --------------------------------------------------
+#I think we could change this one a bit to match what we have in the compose
 
 def test_ai_inference_health():
     require_config(AI_HEALTH_URL)
