@@ -16,7 +16,6 @@ EXPECTED_ANSWER=30 days
 # Expected source document
 EXPECTED_SOURCE=backup-policy.pdf
 
-#API key not necessary, not required for self-hosted ollama
 # RAG API authentication, if required
 RAG_API_KEY=
 

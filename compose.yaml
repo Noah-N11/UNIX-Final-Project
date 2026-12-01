@@ -25,6 +25,13 @@ services:
       retries: 5
       start_period: 90s
       #The above service is the inference server
+  ollama-metrics:
+    image: ghcr.io/norskhelsenett/ollama-metrics:latest
+    ports:
+      - "8080:8080"
+      #Can access metrics from port 8080/metrics, but needs to be connected to google cloud monitoring
+    depends_on:
+      - ollama
 volumes:
   models:
   
