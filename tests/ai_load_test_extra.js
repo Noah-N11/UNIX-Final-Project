@@ -1,4 +1,6 @@
-//This also came from the ai when queried, I'm unsure if the other file needs this or not
+//This also came from the ai when queried, it seems like this might need to be ran first,
+//  as the other file doesn't have libraries
+// Assuming the library and its functions check out, this one should be good
 
 import http from 'k6/http';
 import { check } from 'k6';
@@ -11,7 +13,7 @@ const MODEL = __ENV.MODEL || 'llama3.2:1b';
 
 const payload = JSON.stringify({
     model: MODEL,
-    prompt: 'Explain what artificial intelligence is in 100 words.',
+    prompt: 'Describe a tiger in 100 words.',
     stream: false,
     options: {
         temperature: 0.7,

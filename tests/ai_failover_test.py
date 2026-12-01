@@ -1,10 +1,6 @@
 #Queried ChatGPT for the following script
-#Needs some reviewing
+#Did some reviewing and it looks good, doesn't really use any env variables though
 
-"""
-First thoughts: A bit skeptical on all these libraries, could check to see where are used and change to 
-"from x import y", also the names given to the replicas may not match, need to test the compose to find out.
-"""
 import concurrent.futures
 import requests
 import subprocess
@@ -92,8 +88,8 @@ def inference_request(request_id):
                 json={
                     "model": MODEL,
                     "prompt": (
-                        f"Explain high availability "
-                        f"and AI failover. Request {request_id}"
+                        f"Describe the diet of a turkey "
+                        f"and a beaver. Request {request_id}"
                     ),
                     "stream": False
                 },

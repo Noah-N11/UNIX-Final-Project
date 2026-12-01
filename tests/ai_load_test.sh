@@ -1,6 +1,6 @@
 #Queried ChatGPT for the following script
-#Needs some reviewing
-#First thoughts: creats its own directory to store results, could be useful, and test seems simple enough?
+#After reviewing, it seems ok, but it doesn't have any libraries, it might need the other file to be ran first?
+#First thoughts: creates its own directory to store results, could be useful, and test seems simple enough?
 
 #!/bin/bash
 

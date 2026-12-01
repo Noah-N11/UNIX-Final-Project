@@ -17,9 +17,9 @@ FRONTEND_URL = os.getenv("FRONTEND_URL")
 AI_HEALTH_URL = os.getenv("AI_HEALTH_URL")
 RAG_QUERY_URL = os.getenv("RAG_QUERY_URL")
 
-RAG_QUESTION = os.getenv("RAG_QUESTION")
-EXPECTED_ANSWER = os.getenv("EXPECTED_ANSWER")
-EXPECTED_SOURCE = os.getenv("EXPECTED_SOURCE")
+RAG_QUESTION = "Where is the bald eagle found?"
+EXPECTED_ANSWER = "North America"
+EXPECTED_SOURCE = "animal-facts.md"
 
 RAG_API_KEY = os.getenv("RAG_API_KEY", "")
 PUBLIC_TARGET_HOST = os.getenv("PUBLIC_TARGET_HOST")
@@ -27,7 +27,7 @@ PUBLIC_TARGET_HOST = os.getenv("PUBLIC_TARGET_HOST")
 BLOCKED_PORTS = [
     int(port.strip())
     for port in os.getenv(
-        "BLOCKED_PORTS", "8000,5432,6333"
+        "BLOCKED_PORTS", "11434,5432"
     ).split(",")
     if port.strip()
 ]
