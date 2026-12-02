@@ -44,3 +44,15 @@ variable "zone_db" {
   type        = string
   default     = "us-central1-c"
 }
+
+variable "repo_url" {
+  description = "GitHub repository URL"
+  type        = string
+  default     = "https://github.com/Noah-N11/UNIX-Final-Project.git"
+}
+
+variable "zone" {
+  description = "Default GCP zone for AI VM"
+  type        = string
+  default     = "us-central1-a"
+}

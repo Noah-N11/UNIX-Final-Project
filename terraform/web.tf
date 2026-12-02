@@ -23,7 +23,6 @@ resource "google_compute_instance_template" "web_template" {
 
   network_interface {
     subnetwork = google_compute_subnetwork.project_subnet.id
-    # No external IP: egress via Cloud NAT if needed, ingress via External LB only
   }
 
   service_account {
@@ -33,7 +32,7 @@ resource "google_compute_instance_template" "web_template" {
 
   metadata = {
     repo-url  = var.repo_url
-    db-host   = google_compute_instance.database_vm.network_interface[0].network_ip
+    db-host   = google_compute_instance.database.network_interface[0].network_ip
     ai-lb-url = "http://${google_compute_forwarding_rule.ai_internal_lb.ip_address}:11434"
   }
 
@@ -93,7 +92,6 @@ resource "google_compute_region_autoscaler" "web_autoscaler" {
   }
 }
 
-# External HTTP Load Balancer
 resource "google_compute_backend_service" "web_backend" {
   name                  = "rag-web-backend"
   protocol              = "HTTP"
