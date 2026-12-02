@@ -1,11 +1,10 @@
-#This file should be combined with the docker compose-app file, making sure to remove one of the services: lines
 #Should be run withthis flag at the end: --scale ollama=2
 services:
   ollama:
-    image: ollama/ollama:0.40.19
+    image: ollama/ollama:0.5.7
     restart: unless-stopped
     ports:
-      - "127.0.0.1:11434-11435:11434"
+      - "11434-11435:11434"
       #makes it so that the ports are only accessible internally, range allows replicas
     volumes:
       - /models:/root/.ollama
@@ -26,15 +25,23 @@ services:
       start_period: 90s
       #The above service is the inference server
   ollama-metrics:
-    image: ghcr.io/norskhelsenett/ollama-metrics:latest
+    image: ghcr.io/norskhelsenett/ollama-metrics@sha256:3dd32882666cf0e77272086446b5639c636fb090ac9ea629c11874200c629164
+    restart: unless-stopped
     ports:
       - "8080:8080"
       #Can access metrics from port 8080/metrics, but needs to be connected to google cloud monitoring
+    environment:
+      - OLLAMA_URL=http://ollama:11434
     depends_on:
       - ollama
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
 volumes:
   models:
-  
+
 #Below is unnecessary, it repeats stuff which compose app file has
   #chatbot:
     #build: ./chatbot
@@ -44,4 +51,3 @@ volumes:
     #environment:
       #OLLAMA_API_URL: "http://ollama:11434"
     #restart: unless-stopped
-
