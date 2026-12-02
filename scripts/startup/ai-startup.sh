@@ -18,6 +18,17 @@ bash /opt/project-startup/storage-setup.sh
 
 echo "Model storage configured."
 
-# AI inference container deployment will be added later.
+REPO_URL=$(curl -fsSL -H "Metadata-Flavor: Google" \
+  http://metadata.google.internal/computeMetadata/v1/instance/attributes/repo-url)
+
+mkdir -p /opt/rag-ai
+if [ ! -d /opt/rag-ai/.git ]; then
+  git clone --branch main "$REPO_URL" /opt/rag-ai
+else
+  git -C /opt/rag-ai pull origin main
+fi
+
+cd /opt/rag-ai
+docker compose -f compose.yaml up -d --scale ollama=2 --remove-orphans
 
 echo "===== AI startup completed: $(date) ====="

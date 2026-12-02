@@ -7,8 +7,10 @@ exec > >(tee -a "$LOG_FILE") 2>&1
 
 echo "===== Storage setup begins: $(date) ====="
 
-apt-get update
-apt-get install -y lvm2
+if ! command -v lvm >/dev/null 2>&1; then
+    apt-get update
+    apt-get install -y lvm2
+fi
 
 DEVICE="${DISK_DEVICE:-/dev/disk/by-id/google-data-disk}"
 VG_NAME="${VG_NAME:-project_vg}"
@@ -24,28 +26,25 @@ fi
 
 # Create PV only if one does not exist
 if ! pvs "$DEVICE" >/dev/null 2>&1; then
-
-    # Do not overwrite an existing filesystem/signature
     if blkid "$DEVICE" >/dev/null 2>&1; then
         echo "ERROR: Disk already contains a filesystem/signature."
         exit 1
     fi
-
     pvcreate "$DEVICE"
 fi
 
 # Create VG if missing
+if ! vgs "$VG_NAME" >/dev/null 2>&1; then
+    vgcreate "$VG_NAME" "$DEVICE"
+fi
+
+# Create LV if missing
 if ! lvs "$VG_NAME/$LV_NAME" >/dev/null 2>&1; then
     if [[ "$LV_SIZE" == *%* ]]; then
         lvcreate -l "$LV_SIZE" -n "$LV_NAME" "$VG_NAME"
     else
         lvcreate -L "$LV_SIZE" -n "$LV_NAME" "$VG_NAME"
     fi
-fi
-
-# Create LV if missing
-if ! lvs "$VG_NAME/$LV_NAME" >/dev/null 2>&1; then
-    lvcreate -l "$LV_SIZE" -n "$LV_NAME" "$VG_NAME"
 fi
 
 LV_PATH="/dev/$VG_NAME/$LV_NAME"

@@ -33,7 +33,16 @@ fi
 systemctl enable docker
 systemctl start docker
 
+# Ensure Docker Compose v2 plugin is available
+if ! docker compose version >/dev/null 2>&1; then
+    mkdir -p /usr/local/lib/docker/cli-plugins
+    curl -fsSL "https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-$(uname -m)" \
+        -o /usr/local/lib/docker/cli-plugins/docker-compose
+    chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+fi
+
 docker --version
+docker compose version
 lvm version
 
 echo "===== Common startup completed: $(date) ====="

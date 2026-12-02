@@ -11,7 +11,7 @@ services:
       # This part of the config is especially important, as it uses a subdirectory to allow PostgreSQL to initialize on the LVM mount.
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - "127.0.0.1:5432:5432"
+      - "5432:5432"
     volumes:
       - /data/db:/var/lib/postgresql/data
       - ./database-init.sql:/docker-entrypoint-initdb.d/01-vector.sql:ro
