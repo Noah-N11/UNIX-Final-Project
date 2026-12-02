@@ -12,7 +12,7 @@ resource "google_secret_manager_secret_iam_member" "web_db_password" {
 resource "google_compute_instance_template" "web_template" {
   name_prefix  = "rag-web-tmpl-"
   machine_type = "e2-medium"
-  tags         = ["web-tier", "allow-health-check"]
+  tags         = ["web-tier", "allow-health-checks", "allow-iap-ssh"]
 
   disk {
     source_image = "debian-cloud/debian-12"

@@ -6,12 +6,17 @@ exec > >(tee -a "$LOG_FILE") 2>&1
 
 echo "===== Web startup begins: $(date) ====="
 
-if [ -f /opt/project-startup/common-startup.sh ]; then
-  bash /opt/project-startup/common-startup.sh
-elif ! command -v docker >/dev/null 2>&1; then
+if ! command -v docker >/dev/null 2>&1; then
   apt-get update
-  apt-get install -y docker.io docker-compose git curl
+  apt-get install -y docker.io git curl
   systemctl enable --now docker
+fi
+
+if ! docker compose version >/dev/null 2>&1; then
+  mkdir -p /usr/local/lib/docker/cli-plugins
+  curl -fsSL "https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-$(uname -m)" \
+    -o /usr/local/lib/docker/cli-plugins/docker-compose
+  chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 fi
 
 META_URL="http://metadata.google.internal/computeMetadata/v1/instance/attributes"

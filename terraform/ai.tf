@@ -12,9 +12,9 @@ resource "google_compute_disk" "ai_models_disk" {
 
 resource "google_compute_instance" "ai_vm" {
   name         = "rag-ai-tf-01"
-  machine_type = "e2-standard-4" # 4 vCPU, 16 GB RAM (CPU-only)
+  machine_type = "e2-standard-4"
   zone         = var.zone
-  tags         = ["ai-tier", "allow-health-check"]
+  tags         = ["ai-tier", "allow-health-checks", "allow-iap-ssh"]
 
   boot_disk {
     initialize_params {
@@ -30,7 +30,6 @@ resource "google_compute_instance" "ai_vm" {
 
   network_interface {
     subnetwork = google_compute_subnetwork.project_subnet.id
-    # Internal-only: no external IP
   }
 
   service_account {
@@ -77,7 +76,8 @@ resource "google_compute_region_backend_service" "ai_backend" {
   health_checks         = [google_compute_health_check.ai_hc.id]
 
   backend {
-    group = google_compute_instance_group.ai_ig.id
+    group          = google_compute_instance_group.ai_ig.id
+    balancing_mode = "CONNECTION"
   }
 }
 
